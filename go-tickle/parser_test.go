@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yuce/tickle/go-tickle"
+	"codeberg.org/yuce/tickle/go-tickle"
 )
 
 func mustParse(t *testing.T, input string) map[string]any {
