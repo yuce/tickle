@@ -1,0 +1,174 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Tickle",
+  "scopeName": "source.tickle",
+  "fileTypes": ["tickle", "tkl"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#key-value" },
+    { "include": "#value" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.tickle",
+      "match": "#.*$"
+    },
+    "key-value": {
+      "patterns": [
+        {
+          "comment": "Quoted key with colon",
+          "begin": "(\"(?:[^\"\\\\]|\\\\.)*\")\\s*(:)",
+          "beginCaptures": {
+            "1": { "name": "entity.name.tag.tickle" },
+            "2": { "name": "punctuation.separator.key-value.tickle" }
+          },
+          "end": "(?=,|\\s*#|$|\\}|\\])",
+          "patterns": [
+            { "include": "#value" },
+            { "include": "#comment" }
+          ]
+        },
+        {
+          "comment": "Unquoted key (with optional dot notation) with colon",
+          "begin": "([a-zA-Z_][a-zA-Z0-9_]*(?:\\.[a-zA-Z_][a-zA-Z0-9_]*)*)\\s*(:)",
+          "beginCaptures": {
+            "1": { "name": "entity.name.tag.tickle" },
+            "2": { "name": "punctuation.separator.key-value.tickle" }
+          },
+          "end": "(?=,|\\s*#|$|\\}|\\])",
+          "patterns": [
+            { "include": "#value" },
+            { "include": "#comment" }
+          ]
+        }
+      ]
+    },
+    "value": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#raw-string" },
+        { "include": "#pipe-string" },
+        { "include": "#string-double" },
+        { "include": "#string-single" },
+        { "include": "#boolean" },
+        { "include": "#number-hex" },
+        { "include": "#number-octal" },
+        { "include": "#number-decimal-prefix" },
+        { "include": "#number-byte-size" },
+        { "include": "#number-duration" },
+        { "include": "#number-float" },
+        { "include": "#number-integer" },
+        { "include": "#map" },
+        { "include": "#list" },
+        { "include": "#comma" }
+      ]
+    },
+    "boolean": {
+      "name": "constant.language.boolean.tickle",
+      "match": "\\b(true|false)\\b"
+    },
+    "number-hex": {
+      "name": "constant.numeric.hex.tickle",
+      "match": "\\b0x[0-9a-fA-F]+\\b"
+    },
+    "number-octal": {
+      "name": "constant.numeric.octal.tickle",
+      "match": "\\b0o[0-7]+\\b"
+    },
+    "number-decimal-prefix": {
+      "name": "constant.numeric.decimal.tickle",
+      "match": "\\b0d[0-9]+\\b"
+    },
+    "number-byte-size": {
+      "name": "constant.numeric.byte-size.tickle",
+      "match": "\\b[0-9]+(kb|mb|gb|tb|pb|eb)\\b"
+    },
+    "number-duration": {
+      "name": "constant.numeric.duration.tickle",
+      "match": "\\b[0-9]+(ns|us|ms|s|m|h)\\b"
+    },
+    "number-float": {
+      "name": "constant.numeric.float.tickle",
+      "match": "[+-]?\\b[0-9]+\\.[0-9]+\\b"
+    },
+    "number-integer": {
+      "name": "constant.numeric.integer.tickle",
+      "match": "[+-]?\\b[0-9]+\\b"
+    },
+    "string-double": {
+      "name": "string.quoted.double.tickle",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tickle",
+          "match": "\\\\[\"'\\\\]"
+        }
+      ]
+    },
+    "string-single": {
+      "name": "string.quoted.single.tickle",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tickle",
+          "match": "\\\\[\"'\\\\]"
+        }
+      ]
+    },
+    "raw-string": {
+      "name": "string.unquoted.raw.tickle",
+      "begin": "~~~\\s*$",
+      "end": "^\\s*~~~\\s*$",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.tickle" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.tickle" }
+      }
+    },
+    "pipe-string": {
+      "name": "string.unquoted.pipe.tickle",
+      "match": "(\\|)(.*)$",
+      "captures": {
+        "1": { "name": "punctuation.definition.string.begin.tickle" },
+        "2": { "name": "string.unquoted.pipe.tickle" }
+      }
+    },
+    "map": {
+      "name": "meta.structure.map.tickle",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.map.begin.tickle" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.map.end.tickle" }
+      },
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#key-value" },
+        { "include": "#comma" }
+      ]
+    },
+    "list": {
+      "name": "meta.structure.list.tickle",
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.list.begin.tickle" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.list.end.tickle" }
+      },
+      "patterns": [
+        { "include": "#value" }
+      ]
+    },
+    "comma": {
+      "name": "punctuation.separator.tickle",
+      "match": ","
+    }
+  }
+}

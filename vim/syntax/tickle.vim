@@ -1,0 +1,89 @@
+" Vim syntax file
+" Language:    Tickle Configuration Language
+" Maintainer:  
+" Last Change: 2026-01-11
+" Version:     1.0
+
+if exists("b:current_syntax")
+  finish
+endif
+
+" Case sensitive matching
+syn case match
+
+" Comments - lines starting with # or inline after values
+syn match tickleComment "#.*$" contains=tickleTodo
+syn keyword tickleTodo contained TODO FIXME XXX NOTE HACK BUG
+
+" Booleans
+syn keyword tickleBoolean true false
+
+" Numbers - Signed integers (default)
+syn match tickleInteger "\v[+-]?\d+"
+
+" Numbers - Floating point
+syn match tickleFloat "\v[+-]?\d+\.\d+"
+
+" Numbers - Hexadecimal unsigned integers
+syn match tickleHex "\v0x[0-9a-fA-F]+"
+
+" Numbers - Octal unsigned integers
+syn match tickleOctal "\v0o[0-7]+"
+
+" Numbers - Decimal unsigned integers (explicit)
+syn match tickleDecimal "\v0d\d+"
+
+" Numbers with byte suffixes (kb, mb, gb, tb, pb, eb)
+syn match tickleByteSize "\v\d+(kb|mb|gb|tb|pb|eb)"
+
+" Numbers with time duration suffixes (ns, us, ms, s, m, h)
+syn match tickleDuration "\v\d+(ns|us|ms|s|m|h)"
+
+" Strings - double quoted
+syn region tickleString start='"' skip='\\"' end='"' oneline contains=tickleEscape
+
+" Strings - single quoted
+syn region tickleString start="'" skip="\\'" end="'" oneline contains=tickleEscape
+
+" Escape sequences in strings
+syn match tickleEscape contained "\\[\"']"
+
+" Raw string blocks (multiline)
+syn region tickleRawString start="\~\~\~$" end="^\s*\~\~\~$"
+
+" Pipe strings (| to end of line)
+syn match ticklePipeString "\v\|.*$"
+
+" Keys - unquoted (alphanumeric, underscore only)
+syn match tickleKey "\v[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*\ze\s*:"
+
+" Keys - quoted (for keys with special characters)
+syn match tickleQuotedKey '"\([^"\\]\|\\.\)*"\ze\s*:' contains=tickleEscape
+
+" Delimiters
+syn match tickleDelimiter "[:{}\[\],]"
+
+" Colon separator (can be highlighted differently if desired)
+syn match tickleColon ":"
+
+" Define highlight groups
+hi def link tickleComment     Comment
+hi def link tickleTodo        Todo
+hi def link tickleBoolean     Boolean
+hi def link tickleInteger     Number
+hi def link tickleFloat       Float
+hi def link tickleHex         Number
+hi def link tickleOctal       Number
+hi def link tickleDecimal     Number
+hi def link tickleByteSize    Number
+hi def link tickleDuration    Number
+hi def link tickleString      String
+hi def link tickleRawString   String
+hi def link ticklePipeString  String
+hi def link tickleEscape      SpecialChar
+hi def link tickleKey         Identifier
+hi def link tickleQuotedKey   Identifier
+hi def link tickleDelimiter   Delimiter
+hi def link tickleColon       Operator
+
+let b:current_syntax = "tickle"

@@ -1,0 +1,36 @@
+{
+  "name": "tickle-language",
+  "displayName": "Tickle Configuration Language",
+  "description": "Syntax highlighting for the Tickle configuration language",
+  "version": "1.0.0",
+  "publisher": "Yuce Tekol",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "tickle",
+        "aliases": [
+          "Tickle",
+          "tickle"
+        ],
+        "extensions": [
+          ".tickle",
+          ".tkl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tickle",
+        "scopeName": "source.tickle",
+        "path": "./syntaxes/tickle.tmLanguage.json"
+      }
+    ]
+  }
+}
