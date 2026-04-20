@@ -78,5 +78,6 @@ func main1() error {
 func main() {
 	if err := main1(); err != nil {
 		fmt.Fprintf(os.Stderr, "ERR: %s\n", err.Error())
+		os.Exit(1)
 	}
 }
