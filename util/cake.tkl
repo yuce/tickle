@@ -1,4 +1,4 @@
 
 all.do: [
-    | go build -o build/tickle-convert ./cmd/tickle-convert
+    | go build -o build/tickle-convert -trimpath -ldflags '-w -s' ./cmd/tickle-convert
 ]
