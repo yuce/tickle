@@ -144,4 +144,4 @@ A list may contain nested lists, any other value.
 ## Comments
 
 Lines starting with the `#` character are comment lines.
-The user can also add a comment in the same line after a value.
+It is also possible to add a comment in the same line after a value.
