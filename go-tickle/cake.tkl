@@ -1,0 +1,25 @@
+
+all.dep: [
+    | generate
+]
+
+generate.do: [
+    | goyacc -o y.go parser.y
+]
+
+clean.do: [
+    | rm -f y.go y.output
+]
+
+test: {
+    dep: [
+        | generate
+    ]
+    do: [
+        | go test -v ./...
+    ]
+}
+
+benchmark.do: [
+    | go test -bench=. -benchmem .
+]
