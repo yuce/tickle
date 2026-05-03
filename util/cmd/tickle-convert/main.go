@@ -9,6 +9,8 @@ import (
 
 	"codeberg.org/yuce/go-clif"
 	"codeberg.org/yuce/tickle/go-tickle"
+	"github.com/BurntSushi/toml"
+	"github.com/goccy/go-yaml"
 )
 
 const (
@@ -17,7 +19,7 @@ const (
 
 type Flags struct {
 	Input   string `clif:"Input file. Only .tkl files are supported"`
-	Output  string `clif:"Output file. Only .json files are supported"`
+	Output  string `clif:"Output file. One of: .json, .yaml, or .toml"`
 	Version bool   `clif:"Show version and exit"`
 }
 
@@ -33,12 +35,16 @@ func loadTickle(path string) (map[string]any, error) {
 	return m, nil
 }
 
-func saveJSON(path string, m map[string]any) error {
-	b, err := json.MarshalIndent(m, "", "  ")
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, b, 0600)
+func convertToJSON(m map[string]any) ([]byte, error) {
+	return json.MarshalIndent(m, "", "  ")
+}
+
+func convertToYAML(m map[string]any) ([]byte, error) {
+	return yaml.Marshal(m)
+}
+
+func convertToTOML(m map[string]any) ([]byte, error) {
+	return toml.Marshal(m)
 }
 
 func main1() error {
@@ -57,19 +63,42 @@ func main1() error {
 		fmt.Println(version)
 		return nil
 	}
+	if flags.Input == "" {
+		return errors.New("-Input is required")
+	}
+	if flags.Output == "" {
+		return errors.New("-Output is required")
+	}
 	inExt := filepath.Ext(flags.Input)
 	if inExt != ".tkl" && inExt != ".tickle" {
 		return errors.New("only tickle (.tkl) files are supported as input")
-	}
-	outExt := filepath.Ext(flags.Output)
-	if outExt != ".json" {
-		return errors.New("only JSON (.json) files are supported as output")
 	}
 	m, err := loadTickle(flags.Input)
 	if err != nil {
 		return fmt.Errorf("loading file '%s': %w", flags.Input, err)
 	}
-	if err := saveJSON(flags.Output, m); err != nil {
+	var b []byte
+	outExt := filepath.Ext(flags.Output)
+	switch outExt {
+	case ".json":
+		b, err = convertToJSON(m)
+		if err != nil {
+			return fmt.Errorf("converting to JSON: %w", err)
+		}
+	case ".yaml":
+		b, err = convertToYAML(m)
+		if err != nil {
+			return fmt.Errorf("converting to YAML: %w", err)
+		}
+	case ".toml":
+		b, err = convertToTOML(m)
+		if err != nil {
+			return fmt.Errorf("converting to TOML: %w", err)
+		}
+	default:
+		return fmt.Errorf("unsupported extension: %s", outExt)
+	}
+	if err := os.WriteFile(flags.Output, b, 0600); err != nil {
 		return fmt.Errorf("saving file '%s': %w", flags.Output, err)
 	}
 	return nil
