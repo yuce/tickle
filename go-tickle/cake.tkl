@@ -20,6 +20,15 @@ test: {
     ]
 }
 
+test_cover: {
+    dep: [
+        | generate
+    ]
+    do: [
+        | go test -cover -v ./...
+    ]
+}
+
 benchmark.do: [
     | go test -bench=. -benchmem .
 ]
