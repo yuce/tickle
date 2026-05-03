@@ -246,6 +246,86 @@ func TestMergeMapSimple(t *testing.T) {
 	}
 }
 
+func TestMergeMapDuplicateNonMap(t *testing.T) {
+	loc := Location{Line: 1, Column: 1}
+	dst := newMap()
+	dst.Entries = append(dst.Entries, &MapEntry{Key: "b", value: newInt64Value(1, loc)})
+	dst.index["b"] = 0
+
+	src := newMap()
+	src.Entries = append(src.Entries, &MapEntry{Key: "b", value: newInt64Value(2, loc)})
+	src.index["b"] = 0
+
+	err := mergeMap(dst, src, loc)
+	if err == nil {
+		t.Fatal("expected error for duplicate non-map key")
+	}
+	_, ok := err.(*DuplicateKeyError)
+	if !ok {
+		t.Errorf("expected DuplicateKeyError, got %T", err)
+	}
+}
+
+func TestMergeMapTypeMismatch(t *testing.T) {
+	loc := Location{Line: 1, Column: 1}
+	dst := newMap()
+	dst.Entries = append(dst.Entries, &MapEntry{Key: "b", value: newInt64Value(1, loc)})
+	dst.index["b"] = 0
+
+	src := newMap()
+	src.Entries = append(src.Entries, &MapEntry{Key: "b", value: newStringValue("str", loc)})
+	src.index["b"] = 0
+
+	err := mergeMap(dst, src, loc)
+	if err == nil {
+		t.Fatal("expected error for type mismatch")
+	}
+	_, ok := err.(*TypeError)
+	if !ok {
+		t.Errorf("expected TypeError, got %T", err)
+	}
+}
+
+func TestMergeMapNestedMaps(t *testing.T) {
+	loc := Location{Line: 1, Column: 1}
+	nested1 := newMap()
+	nested1.Entries = append(nested1.Entries, &MapEntry{Key: "x", value: newInt64Value(1, loc)})
+	nested1.index["x"] = 0
+
+	nested2 := newMap()
+	nested2.Entries = append(nested2.Entries, &MapEntry{Key: "y", value: newInt64Value(2, loc)})
+	nested2.index["y"] = 0
+
+	dst := newMap()
+	dst.Entries = append(dst.Entries, &MapEntry{Key: "b", value: newMapValue(nested1, loc)})
+	dst.index["b"] = 0
+
+	src := newMap()
+	src.Entries = append(src.Entries, &MapEntry{Key: "b", value: newMapValue(nested2, loc)})
+	src.index["b"] = 0
+
+	err := mergeMap(dst, src, loc)
+	if err != nil {
+		t.Errorf("unexpected error: %v", err)
+	}
+	// Check that both x and y are present
+	bVal, _ := dst.get("b")
+	xVal, ok := bVal.m.get("x")
+	if !ok {
+		t.Error("expected x to be present after merge")
+	}
+	if xVal.int64 != 1 {
+		t.Errorf("expected x=1, got %d", xVal.int64)
+	}
+	yVal, ok := bVal.m.get("y")
+	if !ok {
+		t.Error("expected y to be present after merge")
+	}
+	if yVal.int64 != 2 {
+		t.Errorf("expected y=2, got %d", yVal.int64)
+	}
+}
+
 func TestMapHas(t *testing.T) {
 	m := newMap()
 	m.index["key"] = 0
