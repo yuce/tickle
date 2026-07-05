@@ -1,17 +1,27 @@
 
-all.dep: [
+def.go_flags: | -trimpath -ldflags='-s -w'
+
+task.all.dep: [
     | generate
+    | tickle
 ]
 
-generate.do: [
+task.tickle_format.do: [
+    | go build -o ./build/$(CAKE_TASK) ./cmd/$(CAKE_TASK)
+]
+
+task.generate.do: [
     | goyacc -o y.go parser.y
 ]
 
-clean.do: [
-    | rm -f y.go y.output
-]
+task.clean: {
+    shell: true
+    do: [
+        | rm -f build/*
+    ]
+}
 
-test: {
+task.test: {
     dep: [
         | generate
     ]
@@ -20,7 +30,7 @@ test: {
     ]
 }
 
-test_cover: {
+task.test_cover: {
     dep: [
         | generate
     ]
@@ -29,6 +39,6 @@ test_cover: {
     ]
 }
 
-benchmark.do: [
+task.benchmark.do: [
     | go test -bench=. -benchmem .
 ]
