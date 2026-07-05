@@ -107,6 +107,18 @@ This is line 5.
 
 Unclosed raw string blocks are invalid.
 
+If a line in a raw string block ends with the backslash character, it removes the new line character, so that line is merged with the line below.
+For example, consider raw string block:
+```
+~~~
+This is line 1.\
+This is line 2.
+And this is line 3.\
+~~~
+```
+
+It is equivalent to the string `"This is line 1.This is line 2.\nAnd this is line 3."`.
+
 A line which is not in a raw string, and starts with the pipe character (`|`) is a string that spans to the end of the line.
 Those kinds of strings are trimmed.
 Here's an example:

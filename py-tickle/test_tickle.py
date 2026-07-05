@@ -315,6 +315,44 @@ This is line 5.
 '''
         assert result['my_string'] == expected
 
+    def test_raw_string_backslash_continuation(self):
+        """Test backslash line continuation in raw string blocks."""
+        result = parse('''
+my_string:
+    ~~~
+    This is line 1.\\
+    This is line 2.
+    And this is line 3.\\
+    ~~~
+''')
+        expected = "This is line 1.This is line 2.\nAnd this is line 3."
+        assert result['my_string'] == expected
+
+    def test_raw_string_escaped_backslash(self):
+        """Test escaped backslash at end of line (\\\\)."""
+        result = parse('''
+my_string:
+    ~~~
+    This is line 1.\\\\
+    This is line 2.
+    ~~~
+''')
+        expected = "This is line 1.\\\nThis is line 2.\n"
+        assert result['my_string'] == expected
+
+    def test_raw_string_multiple_continuations(self):
+        """Test multiple lines merged with backslash continuations."""
+        result = parse('''
+my_string:
+    ~~~
+    Line 1.\\
+    Line 2.\\
+    Line 3.
+    ~~~
+''')
+        expected = "Line 1.Line 2.Line 3.\n"
+        assert result['my_string'] == expected
+
 
 class TestComments:
     def test_comment_line(self):

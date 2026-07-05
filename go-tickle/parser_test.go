@@ -467,6 +467,41 @@ This is line 4
 	}
 }
 
+func TestParseRawStringBlockWithBackslashContinuation(t *testing.T) {
+	input := `my_string:
+    ~~~
+    This is line 1.\
+    This is line 2.
+    And this is line 3.\
+    ~~~`
+
+	m := mustParse(t, input)
+
+	expected := `This is line 1.This is line 2.
+And this is line 3.`
+	if m["my_string"] != expected {
+		t.Errorf("expected:\n%q\n\ngot:\n%q", expected, m["my_string"])
+	}
+}
+
+func TestParseRawStringBlockWithEscapedBackslash(t *testing.T) {
+	input := `my_string:
+    ~~~
+    This is a backslash: \\
+    And this is line 2.\
+    Continued line.
+    ~~~`
+
+	m := mustParse(t, input)
+
+	expected := `This is a backslash: \
+And this is line 2.Continued line.
+`
+	if m["my_string"] != expected {
+		t.Errorf("expected:\n%q\n\ngot:\n%q", expected, m["my_string"])
+	}
+}
+
 func Equal(a, b any) bool {
 	if a == nil {
 		return b == nil

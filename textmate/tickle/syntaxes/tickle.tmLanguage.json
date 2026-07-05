@@ -126,7 +126,19 @@
       },
       "endCaptures": {
         "0": { "name": "punctuation.definition.string.end.tickle" }
-      }
+      },
+      "patterns": [
+        {
+          "comment": "Escaped backslash at end of line (double backslash)",
+          "name": "constant.character.escape.line-continuation.tickle",
+          "match": "\\\\\\\\$"
+        },
+        {
+          "comment": "Backslash line continuation - merges with next line",
+          "name": "constant.character.escape.line-continuation.tickle",
+          "match": "\\\\$"
+        }
+      ]
     },
     "pipe-string": {
       "name": "string.unquoted.pipe.tickle",

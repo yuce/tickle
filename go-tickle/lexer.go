@@ -314,13 +314,11 @@ func (l *Lexer) lexRawString(lval *yySymType) int {
 		baseIndent = 0
 	}
 
-	// Process lines: remove base indentation and expand tabs to spaces
-	var result strings.Builder
-	for i, line := range lines {
+	// Process lines: expand tabs, remove base indentation
+	var rawLines []string
+	for _, line := range lines {
 		if len(line) == 0 || len(strings.TrimSpace(line)) == 0 {
-			if i > 0 {
-				result.WriteRune('\n')
-			}
+			rawLines = append(rawLines, "")
 			continue
 		}
 
@@ -332,14 +330,47 @@ func (l *Lexer) lexRawString(lval *yySymType) int {
 			expanded = expanded[baseIndent:]
 		}
 
-		if i > 0 {
-			result.WriteRune('\n')
+		rawLines = append(rawLines, strings.TrimRight(expanded, "\r"))
+	}
+
+	// Handle backslash continuation: merge lines ending with \ (not \\)
+	var result strings.Builder
+	var hasPrevBackslash bool
+	for i, line := range rawLines {
+		if line == "" {
+			hasPrevBackslash = false
+			if result.Len() > 0 {
+				result.WriteRune('\n')
+			}
+			continue
 		}
-		result.WriteString(strings.TrimRight(expanded, "\r"))
+
+		if i > 0 {
+			if !hasPrevBackslash {
+				result.WriteRune('\n')
+			}
+		}
+
+		// Check for escaped backslash at end of line: \\ at end
+		if strings.HasSuffix(line, "\\\\") {
+			// Escaped backslash: \\ at end -> keep as one backslash
+			line = line[:len(line)-1] // remove one backslash (\\ -> \)
+			hasPrevBackslash = false
+		} else if strings.HasSuffix(line, "\\") {
+			// Line continuation: remove backslash
+			line = line[:len(line)-1] // remove trailing backslash
+			hasPrevBackslash = true
+		} else {
+			hasPrevBackslash = false
+		}
+
+		result.WriteString(line)
 	}
 
 	// Add trailing newline
-	result.WriteRune('\n')
+	if !hasPrevBackslash {
+		result.WriteRune('\n')
+	}
 
 	lval.str = result.String()
 	l.lastTok = STRING

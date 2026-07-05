@@ -124,7 +124,7 @@ def _expand_tabs(s: str, tab_width: int = 4) -> str:
 
 
 def _process_raw_string(s: str) -> str:
-    """Process a raw string block, handling indentation."""
+    """Process a raw string block, handling indentation and backslash continuation."""
     # Remove opening and closing ~~~
     lines = s.split('\n')
 
@@ -168,7 +168,47 @@ def _process_raw_string(s: str) -> str:
         else:
             result_lines.append('')
 
-    return '\n'.join(result_lines) + '\n'
+    # Handle backslash line continuation
+    # A line ending with a single backslash (not doubled) merges with the next line
+    processed_lines = []
+    i = 0
+    while i < len(result_lines):
+        line = result_lines[i]
+        # Check if line ends with a backslash continuation
+        # We need to handle \\ (escaped backslash) and \ (continuation)
+        if line.endswith('\\\\'):
+            # Escaped backslash: \\ at end of line means literal backslash
+            # Remove the escaping (\\ -> \) and don't merge
+            processed_lines.append(line[:-1])  # Remove the extra backslash -> keep one
+            processed_lines.append("\n")
+            i += 1
+        elif line.endswith('\\'):
+            # Line continuation: merge with next line
+            # Remove the trailing backslash and join with the next line
+            merged = line[:-1]  # Remove the backslash
+            i += 1
+            # Keep merging subsequent lines that also end with backslash
+            while i < len(result_lines):
+                next_line = result_lines[i]
+                if next_line.endswith('\\\\'):
+                    # Escaped backslash on next line, stop merging
+                    merged += next_line[:-1] + "\n"  # \\ -> \
+                    i += 1
+                    break
+                elif next_line.endswith('\\'):
+                    merged += next_line[:-1]
+                    i += 1
+                else:
+                    merged += next_line + "\n"
+                    i += 1
+                    break
+            processed_lines.append(merged)
+        else:
+            processed_lines.append(line)
+            processed_lines.append("\n")
+            i += 1
+
+    return ''.join(processed_lines)
 
 
 def _set_dotted_key(target: dict, keys: list[str], value: Any) -> None:

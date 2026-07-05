@@ -49,7 +49,10 @@ syn region tickleString start="'" skip="\\'" end="'" oneline contains=tickleEsca
 syn match tickleEscape contained "\\[\"']"
 
 " Raw string blocks (multiline)
-syn region tickleRawString start="\~\~\~$" end="^\s*\~\~\~$"
+syn region tickleRawString start="\~\~\~$" end="^\s*\~\~\~$" contains=tickleRawEscape
+
+" Inside raw strings: backslash sequences at end of line (line continuation or escaped backslash)
+syn match tickleRawEscape contained "\\+$"
 
 " Pipe strings (| to end of line)
 syn match ticklePipeString "\v\|.*$"
@@ -85,5 +88,6 @@ hi def link tickleKey         Identifier
 hi def link tickleQuotedKey   Identifier
 hi def link tickleDelimiter   Delimiter
 hi def link tickleColon       Operator
+hi def link tickleRawEscape   SpecialChar
 
 let b:current_syntax = "tickle"
