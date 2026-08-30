@@ -2,7 +2,7 @@
 " Language:    Tickle Configuration Language
 " Maintainer:  
 " Last Change: 2026-01-11
-" Version:     1.0
+" Version:     1.1
 
 if exists("b:current_syntax")
   finish
@@ -17,6 +17,9 @@ syn keyword tickleTodo contained TODO FIXME XXX NOTE HACK BUG
 
 " Booleans
 syn keyword tickleBoolean true false
+
+" Placeholders - $(NAME) where NAME is alphanumeric, underscore, or colon
+syn match ticklePlaceholder "\v\$\([a-zA-Z0-9_:]+\)"
 
 " Numbers - Signed integers (default)
 syn match tickleInteger "\v[+-]?\d+"
@@ -73,6 +76,7 @@ syn match tickleColon ":"
 hi def link tickleComment     Comment
 hi def link tickleTodo        Todo
 hi def link tickleBoolean     Boolean
+hi def link ticklePlaceholder Variable
 hi def link tickleInteger     Number
 hi def link tickleFloat       Float
 hi def link tickleHex         Number

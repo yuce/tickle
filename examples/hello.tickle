@@ -22,3 +22,8 @@ build: [
 ]
 
 another_string: | foo bar zoo # dfodfodo
+
+# Placeholders are replaced by actual values during parsing
+web_api_key: $(E:SAMPLE_API_KEY)   # evaluates to a string
+max_tokens: $(MAX_TOKENS)          # evaluates to an integer
+enabled: $(API:enabled)            # evaluates to a boolean

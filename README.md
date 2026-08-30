@@ -153,6 +153,26 @@ A list is made of values, optionally separated by a single comma (`,`).
 The list starts with the `[` and ends with the `]` character.
 A list may contain nested lists, any other value.
 
+## Placeholders
+
+A placeholder contains a value that wasn't known when the configuration file was written.
+Placeholders are replaced by their actual values during parsing.
+
+A placeholder is composed of one or more alphanumeric characters (upper/lower case letters and numbers), underscores (`_`), or colons (`:`), enclosed between `$(` and `)`.
+
+For example:
+* `$(API_KEY)` – placeholder named `API_KEY`
+* `$(E:USER)` – placeholder named `E:USER`
+* `$(port_123)` – placeholder named `port_123`
+
+Placeholders are written where a value is expected. The type of the resulting value depends on the actual value substituted at parse time:
+
+```
+web_api_key: $(E:SAMPLE_API_KEY)  # evaluates to a string
+max_tokens: $(MAX_TOKENS)         # evaluates to an integer
+enabled: $(API:enabled)           # evaluates to a boolean
+```
+
 ## Comments
 
 Lines starting with the `#` character are comment lines.
