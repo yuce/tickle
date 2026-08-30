@@ -172,6 +172,25 @@ web_api_key: $(E:SAMPLE_API_KEY)  # evaluates to a string
 max_tokens: $(MAX_TOKENS)         # evaluates to an integer
 enabled: $(API:enabled)           # evaluates to a boolean
 ```
+If a placeholder is missing, no error is raised, the corresponding entry or list item is removed.
+Consider the following example:
+```
+a: "some-value"
+b: $(MISSING)
+c: {
+    c1: $(MISSING)
+    c2: "OK"
+}
+d: [ 1 $(MISSING) 3]
+```
+It is equivalent to the following configuration:
+````
+a: "some-value"
+c: {
+    c2: "OK"
+}
+d: [ 1 3]
+````
 
 ## Comments
 
