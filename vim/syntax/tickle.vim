@@ -2,7 +2,7 @@
 " Language:    Tickle Configuration Language
 " Maintainer:  
 " Last Change: 2026-01-11
-" Version:     1.1
+" Version:     1.2
 
 if exists("b:current_syntax")
   finish
@@ -20,6 +20,11 @@ syn keyword tickleBoolean true false
 
 " Placeholders - $(NAME) where NAME is alphanumeric, underscore, or colon
 syn match ticklePlaceholder "\v\$\([a-zA-Z0-9_:]+\)"
+
+" Default placeholder values - PLACEHOLDER = VALUE
+" The placeholder name consists of letters, digits, and underscores (no colons or dots).
+syn match tickleDefaultPlaceholderName "\v[a-zA-Z0-9_]+\ze\s*="
+syn match tickleAssignment "="
 
 " Numbers - Signed integers (default)
 syn match tickleInteger "\v[+-]?\d+"
@@ -77,6 +82,8 @@ hi def link tickleComment     Comment
 hi def link tickleTodo        Todo
 hi def link tickleBoolean     Boolean
 hi def link ticklePlaceholder Variable
+hi def link tickleDefaultPlaceholderName Variable
+hi def link tickleAssignment  Keyword
 hi def link tickleInteger     Number
 hi def link tickleFloat       Float
 hi def link tickleHex         Number

@@ -5,6 +5,7 @@
   "fileTypes": ["tickle", "tkl"],
   "patterns": [
     { "include": "#comment" },
+    { "include": "#default-placeholder" },
     { "include": "#key-value" },
     { "include": "#value" }
   ],
@@ -12,6 +13,19 @@
     "comment": {
       "name": "comment.line.number-sign.tickle",
       "match": "#.*$"
+    },
+    "default-placeholder": {
+      "comment": "Default placeholder value definition: PLACEHOLDER = VALUE",
+      "begin": "([a-zA-Z0-9_]+)\\s*(=)",
+      "beginCaptures": {
+        "1": { "name": "variable.other.placeholder.tickle" },
+        "2": { "name": "keyword.operator.assignment.tickle" }
+      },
+      "end": "(?=,|\\s*#|$|\\}|\\])",
+      "patterns": [
+        { "include": "#value" },
+        { "include": "#comment" }
+      ]
     },
     "key-value": {
       "patterns": [
@@ -165,6 +179,7 @@
       },
       "patterns": [
         { "include": "#comment" },
+        { "include": "#default-placeholder" },
         { "include": "#key-value" },
         { "include": "#comma" }
       ]
