@@ -2,7 +2,7 @@
 " Language:    Tickle Configuration Language
 " Maintainer:  
 " Last Change: 2026-01-11
-" Version:     1.2
+" Version:     1.3
 
 if exists("b:current_syntax")
   finish
@@ -23,7 +23,11 @@ syn match ticklePlaceholder "\v\$\([a-zA-Z0-9_:]+\)"
 
 " Default placeholder values - PLACEHOLDER = VALUE
 " The placeholder name consists of letters, digits, and underscores (no colons or dots).
-syn match tickleDefaultPlaceholderName "\v[a-zA-Z0-9_]+\ze\s*="
+" NOTE: Vim's NFA regexp engine rejects two adjacent multi (quantified) atoms.
+" \ze is zero-width and does not break adjacency, so "\v...\+\ze\s*=" fails.
+" We handle the no-space and single-space cases with separate patterns instead.
+syn match tickleDefaultPlaceholderName "\v[a-zA-Z0-9_]+\ze="
+syn match tickleDefaultPlaceholderName "\v[a-zA-Z0-9_]+[ \t]\ze="
 syn match tickleAssignment "="
 
 " Numbers - Signed integers (default)
@@ -65,10 +69,15 @@ syn match tickleRawEscape contained "\\+$"
 " Pipe strings (| to end of line)
 syn match ticklePipeString "\v\|.*$"
 
-" Keys - unquoted (alphanumeric, underscore only)
-syn match tickleKey "\v[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*\ze\s*:"
+" Keys - unquoted (alphanumeric, underscore only; dots allowed as segment separators)
+" NOTE: Same NFA constraint as above. We use a single quantified character class
+" instead of two adjacent quantified atoms.
+syn match tickleKey "\v[a-zA-Z_][a-zA-Z0-9_.]*\ze:"
+syn match tickleKey "\v[a-zA-Z_][a-zA-Z0-9_.]+[ \t]\ze:"
+syn match tickleKey "\v[a-zA-Z_][ \t]\ze:"
 
 " Keys - quoted (for keys with special characters)
+" The last atom before \ze is a single " character, so \s* after it is safe.
 syn match tickleQuotedKey '"\([^"\\]\|\\.\)*"\ze\s*:' contains=tickleEscape
 
 " Delimiters
