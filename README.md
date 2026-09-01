@@ -192,6 +192,39 @@ c: {
 d: [ 1 3]
 ````
 
+### Default Placeholder Values
+
+A default value for a placeholder can be defined within the configuration file using the `=` character.
+The syntax is:
+
+```
+PLACEHOLDER = VALUE
+```
+
+A default placeholder name must be composed of one or more of upper/lower case letters, numbers, and underscore (`_`). Characters such as colon (`:`) or dot (`.`) are not allowed.
+
+The value can be any data type supported by Tickle.
+
+It is an error to specify the same placeholder more than once.
+
+Here is an example:
+```tickle
+source = "www"
+
+component: {
+    data_source: $(source)
+}
+```
+
+In this example, `$(model)` will be replaced with `"main"` during parsing, resulting in the following configuration:
+```
+agent.coder: {
+    model: "main"
+}
+```
+
+If a placeholder has a default value defined in the file, that default is used when no external value is provided.
+
 ## Comments
 
 Lines starting with the `#` character are comment lines.
