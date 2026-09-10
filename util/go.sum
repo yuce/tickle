@@ -1,5 +1,7 @@
 codeberg.org/yuce/go-clif v0.0.0-20260419181643-6f18b588a965 h1:2oufAI6QPiURyAh2+EcQMf7Jv0AP6xNrI4dMjDznJfc=
 codeberg.org/yuce/go-clif v0.0.0-20260419181643-6f18b588a965/go.mod h1:53N4gwgZGnymtRRzp5iSnWoDOGkZE61Djy91vRmtWik=
+codeberg.org/yuce/go-tickle v0.3.2 h1:xE8AVGuAiKABrMghNuim1oGk6rjwPaqU3o5dTudjuls=
+codeberg.org/yuce/go-tickle v0.3.2/go.mod h1:+L1rrPhUR/TfnQwCTFRdXEGAqO90IHoZtdRBcJ7mhcY=
 codeberg.org/yuce/tickle/go-tickle v0.0.0-20260411164646-c55651dbb7c9 h1:rqltn1AaL6Dl4+z7e3s2M0PrbDrO2EXn+7raXVVUJpw=
 codeberg.org/yuce/tickle/go-tickle v0.0.0-20260411164646-c55651dbb7c9/go.mod h1:QKUo9lLhlen4wwU6ZmX1fw2EIkY7HdLqG/BmoZgHa7Q=
 github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
