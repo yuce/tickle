@@ -225,6 +225,51 @@ agent.coder: {
 
 If a placeholder has a default value defined in the file, that default is used when no external value is provided.
 
+## Format Strings
+
+A format string is a string that contains one or more placeholders embedded within literal text.
+Unlike a plain string whose entire value is a single placeholder, a format string mixes literal text and placeholders, and is rendered to its final form only after all placeholders are resolved.
+
+A format string is written by prepending `f` to the string:
+
+* Double-quoted: `f"Greetings $(name)"`
+* Single-quoted: `f'Total Price is $(price) TL'`
+* Pipe-style (single line): `f| api_$(key)`
+* Multiline: a raw string block whose opening line starts with `f~~~` instead of `~~~`.
+
+Here is an example using each form:
+
+```tickle
+greeting: f"Greetings $(name)"
+price_message: f'Total Price is $(price) TL'
+api_header: f| api_$(key)
+welcome: f~~~
+    Dear $(name) $(surname),
+
+    Welcome to our site $(site_name).
+~~~
+```
+
+The following is a complete example showing how format strings are resolved:
+
+```tickle
+name = "John"
+surname = "Doe"
+site_name = | API Central
+
+welcome_message: f| Dear $(name) $(surname), Welcome to our site $(site_name).
+```
+
+When parsed and rendered, the output is:
+
+```json
+{
+    "welcome_message": "Dear John Doe, Welcome to our site API Central."
+}
+```
+
+If any placeholder within a format string is missing (i.e., has no value and no default), the entire entry or list item containing that format string is removed, consistent with the behavior described in the [Placeholders](#placeholders) section.
+
 ## Comments
 
 Lines starting with the `#` character are comment lines.
