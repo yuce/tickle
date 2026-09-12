@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 
 	"codeberg.org/yuce/go-clif"
-	"codeberg.org/yuce/tickle/go-tickle"
+	"codeberg.org/yuce/go-tickle"
 	"github.com/BurntSushi/toml"
 	"github.com/goccy/go-yaml"
 )
