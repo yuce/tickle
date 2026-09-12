@@ -61,6 +61,10 @@
       "patterns": [
         { "include": "#comment" },
         { "include": "#placeholder" },
+        { "include": "#format-string-raw" },
+        { "include": "#format-string-pipe" },
+        { "include": "#format-string-double" },
+        { "include": "#format-string-single" },
         { "include": "#raw-string" },
         { "include": "#pipe-string" },
         { "include": "#string-double" },
@@ -76,6 +80,87 @@
         { "include": "#map" },
         { "include": "#list" },
         { "include": "#comma" }
+      ]
+    },
+    "format-string-double": {
+      "comment": "Format string with double quotes: f\"... $(placeholder) ...\"",
+      "name": "string.quoted.double.format.tickle",
+      "begin": "(f)(\")",
+      "beginCaptures": {
+        "1": { "name": "storage.modifier.format-string.tickle" },
+        "2": { "name": "punctuation.definition.string.begin.tickle" }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.tickle" }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.tickle",
+          "match": "\\\\[\"'\\\\]"
+        },
+        { "include": "#placeholder" }
+      ]
+    },
+    "format-string-single": {
+      "comment": "Format string with single quotes: f'... $(placeholder) ...'",
+      "name": "string.quoted.single.format.tickle",
+      "begin": "(f)(')",
+      "beginCaptures": {
+        "1": { "name": "storage.modifier.format-string.tickle" },
+        "2": { "name": "punctuation.definition.string.begin.tickle" }
+      },
+      "end": "'",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.tickle" }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.tickle",
+          "match": "\\\\[\"'\\\\]"
+        },
+        { "include": "#placeholder" }
+      ]
+    },
+    "format-string-pipe": {
+      "comment": "Pipe-style format string (single line): f| ... $(placeholder) ...",
+      "name": "string.unquoted.pipe.format.tickle",
+      "match": "(f)(\\|)(.*)$",
+      "captures": {
+        "1": { "name": "storage.modifier.format-string.tickle" },
+        "2": { "name": "punctuation.definition.string.begin.tickle" },
+        "3": {
+          "name": "string.unquoted.pipe.format.tickle",
+          "patterns": [
+            { "include": "#placeholder" }
+          ]
+        }
+      }
+    },
+    "format-string-raw": {
+      "comment": "Multiline format string block: opening line starts with f~~~ instead of ~~~",
+      "name": "string.unquoted.raw.format.tickle",
+      "begin": "(f)~~~\\s*$",
+      "beginCaptures": {
+        "1": { "name": "storage.modifier.format-string.tickle" },
+        "2": { "name": "punctuation.definition.string.begin.tickle" }
+      },
+      "end": "^\\s*~~~\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.tickle" }
+      },
+      "patterns": [
+        {
+          "comment": "Escaped backslash at end of line (double backslash)",
+          "name": "constant.character.escape.line-continuation.tickle",
+          "match": "\\\\\\\\$"
+        },
+        {
+          "comment": "Backslash line continuation - merges with next line",
+          "name": "constant.character.escape.line-continuation.tickle",
+          "match": "\\\\$"
+        },
+        { "include": "#placeholder" }
       ]
     },
     "placeholder": {

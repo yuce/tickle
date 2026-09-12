@@ -1,8 +1,8 @@
 " Vim syntax file
 " Language:    Tickle Configuration Language
 " Maintainer:  
-" Last Change: 2026-01-11
-" Version:     1.3
+" Last Change: 2026-09-12
+" Version:     1.4
 
 if exists("b:current_syntax")
   finish
@@ -60,6 +60,17 @@ syn region tickleString start="'" skip="\\'" end="'" oneline contains=tickleEsca
 " Escape sequences in strings
 syn match tickleEscape contained "\\[\"']"
 
+" Format strings (f-prefixed) - a string containing embedded placeholders.
+" A format string always begins with the letter 'f', one position before the
+" quote / pipe / tilde that would start a regular string, so by Vim's priority
+" rule 3 it wins over the plain-string rules below even though it is defined
+" first. Each form contains ticklePlaceholder so its embedded placeholders are
+" highlighted as variables.
+syn region tickleFormatString start='f"' skip='\\"' end='"' oneline contains=tickleEscape,ticklePlaceholder
+syn region tickleFormatString start="f'" skip="\\'" end="'" oneline contains=tickleEscape,ticklePlaceholder
+syn match tickleFormatString "\vf\|.*$" contains=ticklePlaceholder
+syn region tickleFormatString start="^f\~\~\~$" end="^\s*\~\~\~$" contains=tickleRawEscape,ticklePlaceholder
+
 " Raw string blocks (multiline)
 syn region tickleRawString start="\~\~\~$" end="^\s*\~\~\~$" contains=tickleRawEscape
 
@@ -104,6 +115,7 @@ hi def link tickleString      String
 hi def link tickleRawString   String
 hi def link ticklePipeString  String
 hi def link tickleEscape      SpecialChar
+hi def link tickleFormatString String
 hi def link tickleKey         Identifier
 hi def link tickleQuotedKey   Identifier
 hi def link tickleDelimiter   Delimiter

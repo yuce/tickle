@@ -1,5 +1,7 @@
 # This is a sample Tickle file
 
+some_placeholder = "This value is coming from the placeholder"
+
 key1: "This is some string"
 key2: 42
 key3: {
@@ -9,6 +11,8 @@ key3: {
     unsigned_num: 0d10
     time: 10h
 }
+
+format_string_sample: f| Value from the placeholder: $(some_placeholder)
 
 long_text: ~~~
     This is some long text.
