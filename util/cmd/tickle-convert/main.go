@@ -7,29 +7,35 @@ import (
 	"os"
 	"path/filepath"
 
-	"codeberg.org/yuce/go-clif"
-	"codeberg.org/yuce/go-tickle"
 	"github.com/BurntSushi/toml"
 	"github.com/goccy/go-yaml"
+	"github.com/yuce/go-clif"
+	"github.com/yuce/go-tkl"
 )
 
 const (
-	version = "0.1.0b1"
+	version = "0.3.0b1"
 )
 
 type Flags struct {
-	Input   string `clif:"Input file. Only .tkl files are supported"`
-	Output  string `clif:"Output file. One of: .json, .yaml, or .toml"`
-	Version bool   `clif:"Show version and exit"`
+	Input     string            `clif:"Input file. Only .tkl files are supported (required)"`
+	Output    string            `clif:"Output file. One of: .json, .yaml, or .toml (required)"`
+	KeyValues map[string]string `clif:"Key=Values to replace placeholders."`
 }
 
-func loadTickle(path string) (map[string]any, error) {
-	b, err := os.ReadFile(path)
+func loadTickle(flags Flags) (map[string]any, error) {
+	b, err := os.ReadFile(flags.Input)
 	if err != nil {
 		return nil, err
 	}
 	m := map[string]any{}
-	if err := tickle.Parse(b, m); err != nil {
+	err = tkl.Parse(b, m,
+		tkl.WithStringResolver(func(key string) (value string, ok bool) {
+			v, ok := flags.KeyValues[key]
+			return v, ok
+		}),
+	)
+	if err != nil {
 		return nil, err
 	}
 	return m, nil
@@ -49,19 +55,16 @@ func convertToTOML(m map[string]any) ([]byte, error) {
 
 func main1() error {
 	var flags Flags
-	_, err := clif.Parse(&flags, os.Args[1:],
+	_, err := clif.Parse(&flags,
 		clif.WithProg("tickle-convert"),
 		clif.WithHelp("Converts file1.tkl to file2.json"),
+		clif.WithVersion(version),
 	)
 	if err != nil {
-		if errors.Is(err, clif.ErrHelp) {
+		if clif.IsEarlyExit(err) {
 			return nil
 		}
 		return err
-	}
-	if flags.Version {
-		fmt.Println(version)
-		return nil
 	}
 	if flags.Input == "" {
 		return errors.New("-Input is required")
@@ -73,7 +76,7 @@ func main1() error {
 	if inExt != ".tkl" && inExt != ".tickle" {
 		return errors.New("only tickle (.tkl) files are supported as input")
 	}
-	m, err := loadTickle(flags.Input)
+	m, err := loadTickle(flags)
 	if err != nil {
 		return fmt.Errorf("loading file '%s': %w", flags.Input, err)
 	}
