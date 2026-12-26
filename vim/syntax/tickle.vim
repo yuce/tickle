@@ -1,125 +1,145 @@
 " Vim syntax file
-" Language:    Tickle Configuration Language
-" Maintainer:  
-" Last Change: 2026-09-12
-" Version:     1.4
+" Language: Tickle Configuration Language
+" Maintainer: Yüce Tekol
+" Filenames: *.tickle, *.tkl
+" Last Change: 2026
+"
+" Syntax highlighting for Tickle configuration files, kept in sync with
+" README.md. In particular this covers the format string forms
+" (f"..." f'...' f|... and f~~~ blocks) and their placeholder handling:
+" only the double-quoted and single-quoted forms can escape a
+" placeholder with \$, while the pipe and raw block forms have no
+" escape. The prefix is the lowercase f only; an uppercase F is an
+" ordinary letter.
 
 if exists("b:current_syntax")
   finish
 endif
 
-" Case sensitive matching
+let s:cpo_save = &cpo
+set cpo&vim
+
 syn case match
 
-" Comments - lines starting with # or inline after values
-syn match tickleComment "#.*$" contains=tickleTodo
-syn keyword tickleTodo contained TODO FIXME XXX NOTE HACK BUG
+" --- Comments -----------------------------------------------------------
+" A # starts a comment anywhere outside a string. Pipe strings and raw
+" blocks are matched below, so a # inside them stays literal.
+syn match tickleComment /#.*$/
 
-" Booleans
+" --- Booleans -----------------------------------------------------------
+" true and false lex as booleans wherever they appear, so they are never
+" bare keys (write "true": 1 for a key named true).
 syn keyword tickleBoolean true false
 
-" Placeholders - $(NAME) where NAME is alphanumeric, underscore, or colon
-syn match ticklePlaceholder "\v\$\([a-zA-Z0-9_:]+\)"
+" --- Numbers ------------------------------------------------------------
+" Signed and unsigned integers, floats (with a dot and/or an exponent,
+" the e of an exponent being case-insensitive), base-prefixed unsigned
+" integers (0x, 0o, 0d, 0b; the prefix letter is case-insensitive) and
+" strict integers with a lowercase-only size or duration suffix.
+" More specific patterns come later so they win at the same position.
+syn match tickleNumber /\<\d\+\>/
+syn match tickleNumber /\<\d\+\.\d*\%([eE][+-]\?\d\+\)\?/
+syn match tickleNumber /\<\d\+[eE][+-]\?\d\+/
+syn match tickleNumber /\.\d\+\%([eE][+-]\?\d\+\)\?/
+syn match tickleNumber /[+-]\d\+\%(\.\d*\)\?\%([eE][+-]\?\d\+\)\?/
+syn match tickleNumber /\<\d\+\%(ns\|us\|ms\|kb\|mb\|gb\|tb\|pb\|eb\|s\|m\|h\)\>/
+syn match tickleNumber /\c\<0x[0-9a-f]\+\>\|\<0o[0-7]\+\>\|\<0d[0-9]\+\>\|\<0b[01]\+\>/
 
-" Default placeholder values - PLACEHOLDER = VALUE
-" The placeholder name consists of letters, digits, and underscores (no colons or dots).
-" NOTE: Vim's NFA regexp engine rejects two adjacent multi (quantified) atoms.
-" \ze is zero-width and does not break adjacency, so "\v...\+\ze\s*=" fails.
-" We handle the no-space and single-space cases with separate patterns instead.
-syn match tickleDefaultPlaceholderName "\v[a-zA-Z0-9_]+\ze="
-syn match tickleDefaultPlaceholderName "\v[a-zA-Z0-9_]+[ \t]\ze="
-syn match tickleAssignment "="
+" --- Strings ------------------------------------------------------------
+" Quoted strings are single-line. The only backslash escapes are
+" \n \t \r \\ \" \'; a backslash before anything else is an error.
+syn match tickleEscape /\\[ntr\\'"]/ contained
+syn match tickleBadEscape /\\[^ntr\\'"]/ contained
+syn region tickleStringDouble start=/"/ end=/"/ skip=/\\./ oneline
+      \ contains=tickleEscape,tickleBadEscape
+syn region tickleStringSingle start=/'/ end=/'/ skip=/\\./ oneline
+      \ contains=tickleEscape,tickleBadEscape
 
-" Numbers - Signed integers (default)
-syn match tickleInteger "\v[+-]?\d+"
+" --- Placeholders -------------------------------------------------------
+" $(NAME) where NAME is one or more alphanumeric characters, underscores
+" or colons. Matched as a value, or inside a format string; plain
+" strings do not interpolate.
+syn match ticklePlaceholder /\$([A-Za-z0-9_:]\+)\)/
 
-" Numbers - Floating point
-syn match tickleFloat "\v[+-]?\d+\.\d+"
+" --- Format strings -----------------------------------------------------
+" Prepended with a lowercase f only. Only the double-quoted and
+" single-quoted forms can escape a placeholder with \$(; the pipe and
+" raw block forms have no escape, so a backslash there is literal and
+" $(...) is still a placeholder.
+syn match tickleFormatEscape /\\[ntr\\'"$]/ contained
+syn match tickleFormatBadEscape /\\[^ntr\\'"$]/ contained
+syn region tickleFormatStringDouble start=/\<f"/ end=/"/ skip=/\\./ oneline
+      \ contains=ticklePlaceholder,tickleFormatEscape,tickleFormatBadEscape
+syn region tickleFormatStringSingle start=/\<f'/ end=/'/ skip=/\\./ oneline
+      \ contains=ticklePlaceholder,tickleFormatEscape,tickleFormatBadEscape
+" An uppercase F is an ordinary letter, so F"..." is a syntax error.
+syn match tickleBadFormat /\<F['"]/
 
-" Numbers - Hexadecimal unsigned integers
-syn match tickleHex "\v0x[0-9a-fA-F]+"
+" --- Pipe strings -------------------------------------------------------
+" | to the end of the line. A plain pipe string is literal text: no
+" placeholder interpolation, no comment. f| is a format string.
+syn match ticklePipeString /|.*$/
+syn region tickleFormatPipe start=/\<f|/ end=/$/ oneline
+      \ contains=ticklePlaceholder
 
-" Numbers - Octal unsigned integers
-syn match tickleOctal "\v0o[0-7]+"
+" --- Raw string blocks --------------------------------------------------
+" Delimited by lines containing only ~~~. The opening line may only be
+" followed by whitespace, the closing line may be indented but must be
+" followed by nothing else; a longer run such as ~~~~ neither opens nor
+" closes a block. f~~~ opens a format block, closed by a plain ~~~.
+syn region tickleRawString start=/^\s*\~\{3}\s*$/ end=/^\s*\~\{3}\s*$/ fold
+syn region tickleFormatRaw start=/^\s*f\~\{3}\s*$/ end=/^\s*\~\{3}\s*$/ fold
+      \ contains=ticklePlaceholder
 
-" Numbers - Decimal unsigned integers (explicit)
-syn match tickleDecimal "\v0d\d+"
+" --- Keys ---------------------------------------------------------------
+" A key is a chain of bare or double-quoted parts joined by unquoted
+" dots; a dot inside quotes is part of the key. Bare parts are ASCII
+" letters, digits and underscore. A key is recognised by the colon that
+" follows the chain. Defined after the string regions so a quoted key
+" wins over a plain string.
+syn match tickleKey /\%(\%([A-Za-z0-9_]\+\)\|\%("\%(\\.\|[^"\\]\)*"\)\)\%(\.\%(\%([A-Za-z0-9_]\+\)\|\%("\%(\\.\|[^"\\]\)*"\)\)\)*\)\ze\s*:/
 
-" Numbers with byte suffixes (kb, mb, gb, tb, pb, eb)
-syn match tickleByteSize "\v\d+(kb|mb|gb|tb|pb|eb)"
+" --- Placeholder defaults -----------------------------------------------
+" NAME = VALUE defines a default for $(NAME). The name is a bare word
+" followed by =; colons and dots are not allowed in default names.
+syn match tickleDefaultName /\<[A-Za-z0-9_]\+\ze\s*=/
 
-" Numbers with time duration suffixes (ns, us, ms, s, m, h)
-syn match tickleDuration "\v\d+(ns|us|ms|s|m|h)"
+" --- Punctuation --------------------------------------------------------
+syn match tickleAssign /=/
+syn match tickleDelimiter /[{}[\],:]/
+syn match tickleDot /\./
 
-" Strings - double quoted
-syn region tickleString start='"' skip='\\"' end='"' oneline contains=tickleEscape
+" Raw blocks are the only multi-line construct; keep enough look-back
+" so a block is not lost when scrolling.
+syn sync minlines=100
 
-" Strings - single quoted
-syn region tickleString start="'" skip="\\'" end="'" oneline contains=tickleEscape
-
-" Escape sequences in strings
-syn match tickleEscape contained "\\[\"']"
-
-" Format strings (f-prefixed) - a string containing embedded placeholders.
-" A format string always begins with the letter 'f', one position before the
-" quote / pipe / tilde that would start a regular string, so by Vim's priority
-" rule 3 it wins over the plain-string rules below even though it is defined
-" first. Each form contains ticklePlaceholder so its embedded placeholders are
-" highlighted as variables.
-syn region tickleFormatString start='f"' skip='\\"' end='"' oneline contains=tickleEscape,ticklePlaceholder
-syn region tickleFormatString start="f'" skip="\\'" end="'" oneline contains=tickleEscape,ticklePlaceholder
-syn match tickleFormatString "\vf\|.*$" contains=ticklePlaceholder
-syn region tickleFormatString start="^f\~\~\~$" end="^\s*\~\~\~$" contains=tickleRawEscape,ticklePlaceholder
-
-" Raw string blocks (multiline)
-syn region tickleRawString start="\~\~\~$" end="^\s*\~\~\~$" contains=tickleRawEscape
-
-" Inside raw strings: backslash sequences at end of line (line continuation or escaped backslash)
-syn match tickleRawEscape contained "\\+$"
-
-" Pipe strings (| to end of line)
-syn match ticklePipeString "\v\|.*$"
-
-" Keys - unquoted (alphanumeric, underscore only; dots allowed as segment separators)
-" NOTE: Same NFA constraint as above. We use a single quantified character class
-" instead of two adjacent quantified atoms.
-syn match tickleKey "\v[a-zA-Z_][a-zA-Z0-9_.]*\ze:"
-syn match tickleKey "\v[a-zA-Z_][a-zA-Z0-9_.]+[ \t]\ze:"
-syn match tickleKey "\v[a-zA-Z_][ \t]\ze:"
-
-" Keys - quoted (for keys with special characters)
-" The last atom before \ze is a single " character, so \s* after it is safe.
-syn match tickleQuotedKey '"\([^"\\]\|\\.\)*"\ze\s*:' contains=tickleEscape
-
-" Delimiters
-syn match tickleDelimiter "[:{}\[\],]"
-
-" Colon separator (can be highlighted differently if desired)
-syn match tickleColon ":"
-
-" Define highlight groups
-hi def link tickleComment     Comment
-hi def link tickleTodo        Todo
-hi def link tickleBoolean     Boolean
-hi def link ticklePlaceholder Variable
-hi def link tickleDefaultPlaceholderName Variable
-hi def link tickleAssignment  Keyword
-hi def link tickleInteger     Number
-hi def link tickleFloat       Float
-hi def link tickleHex         Number
-hi def link tickleOctal       Number
-hi def link tickleDecimal     Number
-hi def link tickleByteSize    Number
-hi def link tickleDuration    Number
-hi def link tickleString      String
-hi def link tickleRawString   String
-hi def link ticklePipeString  String
-hi def link tickleEscape      SpecialChar
-hi def link tickleFormatString String
-hi def link tickleKey         Identifier
-hi def link tickleQuotedKey   Identifier
-hi def link tickleDelimiter   Delimiter
-hi def link tickleColon       Operator
-hi def link tickleRawEscape   SpecialChar
+" --- Highlighting -------------------------------------------------------
+hi def link tickleComment Comment
+hi def link tickleBoolean Boolean
+hi def link tickleNumber Number
+hi def link tickleStringDouble String
+hi def link tickleStringSingle String
+hi def link ticklePipeString String
+hi def link tickleRawString String
+hi def link tickleFormatStringDouble String
+hi def link tickleFormatStringSingle String
+hi def link tickleFormatPipe String
+hi def link tickleFormatRaw String
+hi def link tickleEscape SpecialChar
+hi def link tickleFormatEscape SpecialChar
+hi def link tickleBadEscape Error
+hi def link tickleFormatBadEscape Error
+hi def link tickleBadFormat Error
+hi def link ticklePlaceholder Special
+hi def link tickleKey Identifier
+hi def link tickleDefaultName Identifier
+hi def link tickleAssign Operator
+hi def link tickleDelimiter Delimiter
+hi def link tickleDot Delimiter
 
 let b:current_syntax = "tickle"
+
+let &cpo = s:cpo_save
+unlet s:cpo_save
+
+" vim: ts=8 sw=2 et
