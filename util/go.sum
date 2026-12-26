@@ -6,5 +6,7 @@ github.com/yuce/go-clif v0.9.7 h1:tINlgDJXYYy0N6C0AECn7KgzGhZmIOm/PPo/LgY7Qxw=
 github.com/yuce/go-clif v0.9.7/go.mod h1:+IGlRQPR3kuLA4vD8neEMQR0AIN6LY0IIGMUwJhWeec=
 github.com/yuce/go-tkl v0.4.5 h1:NNyMNzsf3aA64AZRylUyO3ugTxJHucY05NwNPaj5yn4=
 github.com/yuce/go-tkl v0.4.5/go.mod h1:9pg92wkGZfMPVFG5mrHB8Ik92a1i+3PY2gxq6naPxbQ=
+github.com/yuce/go-tkl v0.4.6 h1:mR6krWo0M/DpZTx/X0vG6p3YC6vEkiJSbw33aTasAHQ=
+github.com/yuce/go-tkl v0.4.6/go.mod h1:9pg92wkGZfMPVFG5mrHB8Ik92a1i+3PY2gxq6naPxbQ=
 github.com/yuce/go-utils v0.2.6 h1:cev8f8pHJGwFFhx6fFRDyAH76ImkzkENVP9+aP2bTR8=
 github.com/yuce/go-utils v0.2.6/go.mod h1:1Kc/MNVGb7rZptscURk1GT0xvY2jbAAxTmLXXZyyD4k=
