@@ -59,7 +59,7 @@ syn region tickleStringSingle start=/'/ end=/'/ skip=/\\./ oneline
 " $(NAME) where NAME is one or more alphanumeric characters, underscores
 " or colons. Matched as a value, or inside a format string; plain
 " strings do not interpolate.
-syn match ticklePlaceholder /\$([A-Za-z0-9_:]\+)\)/
+syn match ticklePlaceholder /\$([A-Za-z0-9_:]\+)/
 
 " --- Format strings -----------------------------------------------------
 " Prepended with a lowercase f only. Only the double-quoted and
@@ -97,7 +97,7 @@ syn region tickleFormatRaw start=/^\s*f\~\{3}\s*$/ end=/^\s*\~\{3}\s*$/ fold
 " letters, digits and underscore. A key is recognised by the colon that
 " follows the chain. Defined after the string regions so a quoted key
 " wins over a plain string.
-syn match tickleKey /\%(\%([A-Za-z0-9_]\+\)\|\%("\%(\\.\|[^"\\]\)*"\)\)\%(\.\%(\%([A-Za-z0-9_]\+\)\|\%("\%(\\.\|[^"\\]\)*"\)\)\)*\)\ze\s*:/
+syn match tickleKey /\%(\%([A-Za-z0-9_]\+\)\|\%("\%(\\.\|[^"\\]\)*"\)\)\%(\.\%(\%([A-Za-z0-9_]\+\)\|\%("\%(\\.\|[^"\\]\)*"\)\)\)*\ze\s*:/
 
 " --- Placeholder defaults -----------------------------------------------
 " NAME = VALUE defines a default for $(NAME). The name is a bare word
