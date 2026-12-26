@@ -2,12 +2,20 @@
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
   "name": "Tickle",
   "scopeName": "source.tickle",
-  "fileTypes": ["tickle", "tkl"],
+  "fileTypes": [
+    "tickle",
+    "tkl"
+  ],
   "patterns": [
-    { "include": "#comment" },
-    { "include": "#default-placeholder" },
-    { "include": "#key-value" },
-    { "include": "#value" }
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#default-placeholder"
+    },
+    {
+      "include": "#value"
+    }
   ],
   "repository": {
     "comment": {
@@ -15,277 +23,473 @@
       "match": "#.*$"
     },
     "default-placeholder": {
-      "comment": "Default placeholder value definition: PLACEHOLDER = VALUE",
-      "begin": "([a-zA-Z0-9_]+)\\s*(=)",
-      "beginCaptures": {
-        "1": { "name": "variable.other.placeholder.tickle" },
-        "2": { "name": "keyword.operator.assignment.tickle" }
-      },
-      "end": "(?=,|\\s*#|$|\\}|\\])",
-      "patterns": [
-        { "include": "#value" },
-        { "include": "#comment" }
-      ]
-    },
-    "key-value": {
-      "patterns": [
-        {
-          "comment": "Quoted key with colon",
-          "begin": "(\"(?:[^\"\\\\]|\\\\.)*\")\\s*(:)",
-          "beginCaptures": {
-            "1": { "name": "entity.name.tag.tickle" },
-            "2": { "name": "punctuation.separator.key-value.tickle" }
-          },
-          "end": "(?=,|\\s*#|$|\\}|\\])",
-          "patterns": [
-            { "include": "#value" },
-            { "include": "#comment" }
-          ]
+      "comment": "Default placeholder value definition: NAME = VALUE",
+      "match": "(?<![A-Za-z0-9_:.])(?!(?:true|false)(?![A-Za-z0-9_]))([A-Za-z_][A-Za-z0-9_]*)[ \\t]*(=)",
+      "captures": {
+        "1": {
+          "name": "variable.other.placeholder.tickle"
         },
-        {
-          "comment": "Unquoted key (with optional dot notation) with colon",
-          "begin": "([a-zA-Z_][a-zA-Z0-9_]*(?:\\.[a-zA-Z_][a-zA-Z0-9_]*)*)\\s*(:)",
-          "beginCaptures": {
-            "1": { "name": "entity.name.tag.tickle" },
-            "2": { "name": "punctuation.separator.key-value.tickle" }
-          },
-          "end": "(?=,|\\s*#|$|\\}|\\])",
-          "patterns": [
-            { "include": "#value" },
-            { "include": "#comment" }
-          ]
+        "2": {
+          "name": "keyword.operator.assignment.tickle"
         }
-      ]
+      }
     },
     "value": {
       "patterns": [
-        { "include": "#comment" },
-        { "include": "#placeholder" },
-        { "include": "#format-string-raw" },
-        { "include": "#format-string-pipe" },
-        { "include": "#format-string-double" },
-        { "include": "#format-string-single" },
-        { "include": "#raw-string" },
-        { "include": "#pipe-string" },
-        { "include": "#string-double" },
-        { "include": "#string-single" },
-        { "include": "#boolean" },
-        { "include": "#number-hex" },
-        { "include": "#number-octal" },
-        { "include": "#number-decimal-prefix" },
-        { "include": "#number-byte-size" },
-        { "include": "#number-duration" },
-        { "include": "#number-float" },
-        { "include": "#number-integer" },
-        { "include": "#map" },
-        { "include": "#list" },
-        { "include": "#comma" }
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#invalid-format-prefix"
+        },
+        {
+          "include": "#format-string-raw"
+        },
+        {
+          "include": "#format-string-double"
+        },
+        {
+          "include": "#format-string-single"
+        },
+        {
+          "include": "#format-string-pipe"
+        },
+        {
+          "include": "#raw-string"
+        },
+        {
+          "include": "#pipe-string"
+        },
+        {
+          "include": "#key"
+        },
+        {
+          "include": "#string-double"
+        },
+        {
+          "include": "#string-single"
+        },
+        {
+          "include": "#placeholder"
+        },
+        {
+          "include": "#boolean"
+        },
+        {
+          "include": "#number-hex"
+        },
+        {
+          "include": "#number-octal"
+        },
+        {
+          "include": "#number-decimal-prefix"
+        },
+        {
+          "include": "#number-binary"
+        },
+        {
+          "include": "#number-invalid-signed-prefixed"
+        },
+        {
+          "include": "#number-invalid-signed-suffixed"
+        },
+        {
+          "include": "#number-invalid-leading-zero"
+        },
+        {
+          "include": "#number-invalid-float-suffix"
+        },
+        {
+          "include": "#number-float-exponent"
+        },
+        {
+          "include": "#number-float"
+        },
+        {
+          "include": "#number-byte-size"
+        },
+        {
+          "include": "#number-duration"
+        },
+        {
+          "include": "#number-integer"
+        },
+        {
+          "include": "#number-invalid-suffix-case"
+        },
+        {
+          "include": "#map"
+        },
+        {
+          "include": "#list"
+        },
+        {
+          "include": "#comma"
+        },
+        {
+          "include": "#colon"
+        },
+        {
+          "include": "#equals"
+        },
+        {
+          "include": "#dot"
+        }
       ]
     },
+    "invalid-format-prefix": {
+      "comment": "Uppercase F is an ordinary letter, so F\" / F' / F| / F~~~ is a syntax error, not a format string",
+      "name": "invalid.illegal.format-prefix.tickle",
+      "match": "\\bF(?=[\\\"'])|\\bF(?=\\|)|\\bF~~~"
+    },
     "format-string-double": {
-      "comment": "Format string with double quotes: f\"... $(placeholder) ...\"",
+      "comment": "Format string: f\"...\" - \\$( escapes the introducer; other backslashes follow the quoted-string escape set",
       "name": "string.quoted.double.format.tickle",
-      "begin": "(f)(\")",
+      "begin": "\\b(f)(\")",
       "beginCaptures": {
-        "1": { "name": "storage.modifier.format-string.tickle" },
-        "2": { "name": "punctuation.definition.string.begin.tickle" }
+        "1": {
+          "name": "storage.modifier.format-string.tickle"
+        },
+        "2": {
+          "name": "punctuation.definition.string.begin.tickle"
+        }
       },
-      "end": "\"",
+      "end": "\"|(?=$)",
       "endCaptures": {
-        "0": { "name": "punctuation.definition.string.end.tickle" }
+        "0": {
+          "name": "punctuation.definition.string.end.tickle"
+        }
       },
+      "skip": "\\\\.",
       "patterns": [
         {
           "name": "constant.character.escape.tickle",
-          "match": "\\\\[\"'\\\\]"
+          "match": "\\\\\\$\\("
         },
-        { "include": "#placeholder" }
+        {
+          "name": "constant.character.escape.tickle",
+          "match": "\\\\[ntr\\\\'\\\"]"
+        },
+        {
+          "name": "invalid.illegal.escape.tickle",
+          "match": "\\\\[^ntr\\\\'\\\"]"
+        },
+        {
+          "include": "#placeholder"
+        }
       ]
     },
     "format-string-single": {
-      "comment": "Format string with single quotes: f'... $(placeholder) ...'",
+      "comment": "Format string: f'...' - \\$( escapes the introducer; other backslashes follow the quoted-string escape set",
       "name": "string.quoted.single.format.tickle",
-      "begin": "(f)(')",
+      "begin": "\\b(f)(')",
       "beginCaptures": {
-        "1": { "name": "storage.modifier.format-string.tickle" },
-        "2": { "name": "punctuation.definition.string.begin.tickle" }
+        "1": {
+          "name": "storage.modifier.format-string.tickle"
+        },
+        "2": {
+          "name": "punctuation.definition.string.begin.tickle"
+        }
       },
-      "end": "'",
+      "end": "'|(?=$)",
       "endCaptures": {
-        "0": { "name": "punctuation.definition.string.end.tickle" }
+        "0": {
+          "name": "punctuation.definition.string.end.tickle"
+        }
       },
+      "skip": "\\\\.",
       "patterns": [
         {
           "name": "constant.character.escape.tickle",
-          "match": "\\\\[\"'\\\\]"
+          "match": "\\\\\\$\\("
         },
-        { "include": "#placeholder" }
+        {
+          "name": "constant.character.escape.tickle",
+          "match": "\\\\[ntr\\\\'\\\"]"
+        },
+        {
+          "name": "invalid.illegal.escape.tickle",
+          "match": "\\\\[^ntr\\\\'\\\"]"
+        },
+        {
+          "include": "#placeholder"
+        }
       ]
     },
     "format-string-pipe": {
-      "comment": "Pipe-style format string (single line): f| ... $(placeholder) ...",
+      "comment": "Pipe-style format string: f| ... - no escapes except \\$( (last backslash of a run escapes; earlier ones stay literal)",
       "name": "string.unquoted.pipe.format.tickle",
-      "match": "(f)(\\|)(.*)$",
+      "match": "\\b(f)(\\|)(.*)$",
       "captures": {
-        "1": { "name": "storage.modifier.format-string.tickle" },
-        "2": { "name": "punctuation.definition.string.begin.tickle" },
+        "1": {
+          "name": "storage.modifier.format-string.tickle"
+        },
+        "2": {
+          "name": "punctuation.definition.string.begin.tickle"
+        },
         "3": {
           "name": "string.unquoted.pipe.format.tickle",
           "patterns": [
-            { "include": "#placeholder" }
+            {
+              "name": "constant.character.escape.tickle",
+              "match": "\\\\\\$\\("
+            },
+            {
+              "include": "#placeholder"
+            }
           ]
         }
       }
     },
     "format-string-raw": {
-      "comment": "Multiline format string block: opening line starts with f~~~ instead of ~~~",
+      "comment": "Multiline format string block: f~~~ ... ~~~ - backslashes are literal except \\$(; continuations apply before placeholders",
       "name": "string.unquoted.raw.format.tickle",
-      "begin": "(f)~~~\\s*$",
+      "begin": "\\b(f)(~~~)[ \\t\\r]*$",
       "beginCaptures": {
-        "1": { "name": "storage.modifier.format-string.tickle" },
-        "2": { "name": "punctuation.definition.string.begin.tickle" }
+        "1": {
+          "name": "storage.modifier.format-string.tickle"
+        },
+        "2": {
+          "name": "punctuation.definition.string.begin.tickle"
+        }
       },
-      "end": "^\\s*~~~\\s*$",
+      "end": "^[ \\t\\r]*~~~[ \\t\\r]*$",
       "endCaptures": {
-        "0": { "name": "punctuation.definition.string.end.tickle" }
+        "0": {
+          "name": "punctuation.definition.string.end.tickle"
+        }
       },
-      "patterns": [
-        {
-          "comment": "Escaped backslash at end of line (double backslash)",
-          "name": "constant.character.escape.line-continuation.tickle",
-          "match": "\\\\\\\\$"
-        },
-        {
-          "comment": "Backslash line continuation - merges with next line",
-          "name": "constant.character.escape.line-continuation.tickle",
-          "match": "\\\\$"
-        },
-        { "include": "#placeholder" }
-      ]
-    },
-    "placeholder": {
-      "name": "variable.other.placeholder.tickle",
-      "match": "\\$\\(([a-zA-Z0-9_:]+)\\)"
-    },
-    "boolean": {
-      "name": "constant.language.boolean.tickle",
-      "match": "\\b(true|false)\\b"
-    },
-    "number-hex": {
-      "name": "constant.numeric.hex.tickle",
-      "match": "\\b0x[0-9a-fA-F]+\\b"
-    },
-    "number-octal": {
-      "name": "constant.numeric.octal.tickle",
-      "match": "\\b0o[0-7]+\\b"
-    },
-    "number-decimal-prefix": {
-      "name": "constant.numeric.decimal.tickle",
-      "match": "\\b0d[0-9]+\\b"
-    },
-    "number-byte-size": {
-      "name": "constant.numeric.byte-size.tickle",
-      "match": "\\b[0-9]+(kb|mb|gb|tb|pb|eb)\\b"
-    },
-    "number-duration": {
-      "name": "constant.numeric.duration.tickle",
-      "match": "\\b[0-9]+(ns|us|ms|s|m|h)\\b"
-    },
-    "number-float": {
-      "name": "constant.numeric.float.tickle",
-      "match": "[+-]?\\b[0-9]+\\.[0-9]+\\b"
-    },
-    "number-integer": {
-      "name": "constant.numeric.integer.tickle",
-      "match": "[+-]?\\b[0-9]+\\b"
-    },
-    "string-double": {
-      "name": "string.quoted.double.tickle",
-      "begin": "\"",
-      "end": "\"",
       "patterns": [
         {
           "name": "constant.character.escape.tickle",
-          "match": "\\\\[\"'\\\\]"
+          "match": "\\\\\\$\\("
+        },
+        {
+          "name": "constant.character.escape.line-continuation.tickle",
+          "match": "\\\\+$"
+        },
+        {
+          "include": "#placeholder"
+        }
+      ]
+    },
+    "string-double": {
+      "comment": "Double-quoted string (single line): only \\n \\t \\r backslash and quote escapes are valid; no interpolation",
+      "name": "string.quoted.double.tickle",
+      "begin": "\"",
+      "end": "\"|(?=$)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.tickle"
+        }
+      },
+      "skip": "\\\\.",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tickle",
+          "match": "\\\\[ntr\\\\'\\\"]"
+        },
+        {
+          "name": "invalid.illegal.escape.tickle",
+          "match": "\\\\[^ntr\\\\'\\\"]"
         }
       ]
     },
     "string-single": {
+      "comment": "Single-quoted string (single line): only \\n \\t \\r backslash and quote escapes are valid; no interpolation",
       "name": "string.quoted.single.tickle",
       "begin": "'",
-      "end": "'",
+      "end": "'|(?=$)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.tickle"
+        }
+      },
+      "skip": "\\\\.",
       "patterns": [
         {
           "name": "constant.character.escape.tickle",
-          "match": "\\\\[\"'\\\\]"
-        }
-      ]
-    },
-    "raw-string": {
-      "name": "string.unquoted.raw.tickle",
-      "begin": "~~~\\s*$",
-      "end": "^\\s*~~~\\s*$",
-      "beginCaptures": {
-        "0": { "name": "punctuation.definition.string.begin.tickle" }
-      },
-      "endCaptures": {
-        "0": { "name": "punctuation.definition.string.end.tickle" }
-      },
-      "patterns": [
-        {
-          "comment": "Escaped backslash at end of line (double backslash)",
-          "name": "constant.character.escape.line-continuation.tickle",
-          "match": "\\\\\\\\$"
+          "match": "\\\\[ntr\\\\'\\\"]"
         },
         {
-          "comment": "Backslash line continuation - merges with next line",
-          "name": "constant.character.escape.line-continuation.tickle",
-          "match": "\\\\$"
+          "name": "invalid.illegal.escape.tickle",
+          "match": "\\\\[^ntr\\\\'\\\"]"
         }
       ]
     },
     "pipe-string": {
+      "comment": "Pipe string: | to end of line (trimmed). No escapes, no interpolation, no comment",
       "name": "string.unquoted.pipe.tickle",
       "match": "(\\|)(.*)$",
       "captures": {
-        "1": { "name": "punctuation.definition.string.begin.tickle" },
-        "2": { "name": "string.unquoted.pipe.tickle" }
+        "1": {
+          "name": "punctuation.definition.string.begin.tickle"
+        },
+        "2": {
+          "name": "string.unquoted.pipe.tickle"
+        }
       }
+    },
+    "raw-string": {
+      "comment": "Raw string block: ~~~ ... ~~~ (opening line may only be followed by whitespace; closing line must be only ~~~)",
+      "name": "string.unquoted.raw.tickle",
+      "begin": "~~~[ \\t\\r]*$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.tickle"
+        }
+      },
+      "end": "^[ \\t\\r]*~~~[ \\t\\r]*$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.tickle"
+        }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.line-continuation.tickle",
+          "match": "\\\\+$"
+        }
+      ]
+    },
+    "key": {
+      "comment": "Dotted key chain: bare or quoted parts joined by unquoted dots; recognised by the colon that follows. true/false lex as booleans, never keys",
+      "name": "entity.name.tag.tickle",
+      "match": "(?:\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|(?!(?:true|false)(?![A-Za-z0-9_]))[A-Za-z_][A-Za-z0-9_]*)(?:\\.(?:\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|(?!(?:true|false)(?![A-Za-z0-9_]))[A-Za-z_][A-Za-z0-9_]*))*(?=\\s*:)"
+    },
+    "placeholder": {
+      "name": "variable.other.placeholder.tickle",
+      "match": "\\$\\(([A-Za-z0-9_:]+)\\)"
+    },
+    "boolean": {
+      "name": "constant.language.boolean.tickle",
+      "match": "\\b(?:true|false)\\b"
+    },
+    "number-hex": {
+      "name": "constant.numeric.hex.tickle",
+      "match": "\\b0[xX][0-9A-Fa-f]+\\b"
+    },
+    "number-octal": {
+      "name": "constant.numeric.octal.tickle",
+      "match": "\\b0[oO][0-7]+\\b"
+    },
+    "number-decimal-prefix": {
+      "name": "constant.numeric.decimal.tickle",
+      "match": "\\b0[dD][0-9]+\\b"
+    },
+    "number-binary": {
+      "name": "constant.numeric.binary.tickle",
+      "match": "\\b0[bB][01]+\\b"
+    },
+    "number-invalid-signed-prefixed": {
+      "name": "invalid.illegal.number.tickle",
+      "match": "[+-]\\b0(?:[xX][0-9A-Fa-f]+|[oO][0-7]+|[dD][0-9]+|[bB][01]+)\\b",
+      "comment": "Prefixed numbers are unsigned: a sign is an error"
+    },
+    "number-invalid-signed-suffixed": {
+      "name": "invalid.illegal.number.tickle",
+      "match": "[+-]\\b(?:0|[1-9][0-9]*)(?:kb|mb|gb|tb|pb|eb|ns|us|ms|s|m|h)\\b",
+      "comment": "Suffixed numbers are unsigned: a sign is an error"
+    },
+    "number-invalid-leading-zero": {
+      "name": "invalid.illegal.number.tickle",
+      "match": "[+-]?\\b0[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\\b",
+      "comment": "Decimal numbers may not carry leading zeroes"
+    },
+    "number-invalid-float-suffix": {
+      "name": "invalid.illegal.number.tickle",
+      "match": "[+-]?\\b(?:0|[1-9][0-9]*)(?:\\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)(?:kb|mb|gb|tb|pb|eb|ns|us|ms|s|m|h)\\b",
+      "comment": "Suffixed numbers must be strict integers"
+    },
+    "number-float-exponent": {
+      "name": "constant.numeric.float.tickle",
+      "match": "[+-]?\\b(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?[eE][+-]?[0-9]+\\b",
+      "comment": "Exponent notation (e/E is case-insensitive)"
+    },
+    "number-float": {
+      "name": "constant.numeric.float.tickle",
+      "match": "[+-]?\\b(?:0|[1-9][0-9]*)\\.[0-9]+\\b"
+    },
+    "number-byte-size": {
+      "name": "constant.numeric.byte-size.tickle",
+      "match": "\\b(?:0|[1-9][0-9]*)(?:kb|mb|gb|tb|pb|eb)\\b",
+      "comment": "Lowercase-only size suffixes"
+    },
+    "number-duration": {
+      "name": "constant.numeric.duration.tickle",
+      "match": "\\b(?:0|[1-9][0-9]*)(?:ns|us|ms|s|m|h)\\b",
+      "comment": "Lowercase-only duration suffixes"
+    },
+    "number-invalid-suffix-case": {
+      "name": "invalid.illegal.number.tickle",
+      "match": "\\b(?:0|[1-9][0-9]*)(?![eE]\\b)[A-Za-z]+\\b",
+      "comment": "Suffixes are lowercase only (e.g. 1KB is not a kilobyte); a bare trailing e is left unscoped"
+    },
+    "number-integer": {
+      "name": "constant.numeric.integer.tickle",
+      "match": "[+-]?\\b(?:0|[1-9][0-9]*)(?![0-9]|(?![eE]\\b)[A-Za-z])"
     },
     "map": {
       "name": "meta.structure.map.tickle",
       "begin": "\\{",
       "beginCaptures": {
-        "0": { "name": "punctuation.definition.map.begin.tickle" }
+        "0": {
+          "name": "punctuation.definition.map.begin.tickle"
+        }
       },
       "end": "\\}",
       "endCaptures": {
-        "0": { "name": "punctuation.definition.map.end.tickle" }
+        "0": {
+          "name": "punctuation.definition.map.end.tickle"
+        }
       },
       "patterns": [
-        { "include": "#comment" },
-        { "include": "#default-placeholder" },
-        { "include": "#key-value" },
-        { "include": "#comma" }
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#value"
+        }
       ]
     },
     "list": {
       "name": "meta.structure.list.tickle",
       "begin": "\\[",
       "beginCaptures": {
-        "0": { "name": "punctuation.definition.list.begin.tickle" }
+        "0": {
+          "name": "punctuation.definition.list.begin.tickle"
+        }
       },
       "end": "\\]",
       "endCaptures": {
-        "0": { "name": "punctuation.definition.list.end.tickle" }
+        "0": {
+          "name": "punctuation.definition.list.end.tickle"
+        }
       },
       "patterns": [
-        { "include": "#value" }
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#value"
+        }
       ]
     },
     "comma": {
       "name": "punctuation.separator.tickle",
       "match": ","
+    },
+    "colon": {
+      "name": "punctuation.separator.key-value.tickle",
+      "match": ":"
+    },
+    "equals": {
+      "name": "keyword.operator.assignment.tickle",
+      "match": "="
+    },
+    "dot": {
+      "name": "punctuation.separator.tickle",
+      "match": "\\."
     }
   }
 }
